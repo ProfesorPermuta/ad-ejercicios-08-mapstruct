@@ -7,24 +7,24 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-@DisplayName("Ejercicio 1: @Mapper básico (toDto, toEntity, listas)")
+@DisplayName("Ejercicio 1: @Mapper básico (toResponse, toEntity, listas)")
 class Ejercicio1Test extends MapperTestBase {
 
     @Test
-    @DisplayName("toDto copia id, firstName, lastName y email")
-    void toDto() {
-        EmployeeDto dto = mapper.toDto(ana());
-        assertThat(dto.id()).isEqualTo(7L);
-        assertThat(dto.firstName()).isEqualTo("Ana");
-        assertThat(dto.lastName()).isEqualTo("García");
-        assertThat(dto.email()).isEqualTo("Ana.Garcia@Mail.COM");
+    @DisplayName("toResponse copia id, firstName, lastName y email")
+    void toResponse() {
+        EmployeeResponse response = mapper.toResponse(ana());
+        assertThat(response.id()).isEqualTo(7L);
+        assertThat(response.firstName()).isEqualTo("Ana");
+        assertThat(response.lastName()).isEqualTo("García");
+        assertThat(response.email()).isEqualTo("Ana.Garcia@Mail.COM");
     }
 
     @Test
-    @DisplayName("toEntity copia los campos y deja password a null")
+    @DisplayName("toEntity copia los campos y deja id y password a null")
     void toEntity() {
-        Employee e = mapper.toEntity(new EmployeeDto(3L, "Luis", "Pérez", "luis@mail.com"));
-        assertThat(e.getId()).isEqualTo(3L);
+        Employee e = mapper.toEntity(new EmployeeRequest("Luis", "Pérez", "luis@mail.com"));
+        assertThat(e.getId()).isNull();
         assertThat(e.getFirstName()).isEqualTo("Luis");
         assertThat(e.getLastName()).isEqualTo("Pérez");
         assertThat(e.getEmail()).isEqualTo("luis@mail.com");
@@ -32,9 +32,9 @@ class Ejercicio1Test extends MapperTestBase {
     }
 
     @Test
-    @DisplayName("toDtoList mapea cada elemento")
-    void toDtoList() {
-        List<EmployeeDto> lista = mapper.toDtoList(List.of(ana(), ana()));
+    @DisplayName("toResponseList mapea cada elemento")
+    void toResponseList() {
+        List<EmployeeResponse> lista = mapper.toResponseList(List.of(ana(), ana()));
         assertThat(lista).hasSize(2);
         assertThat(lista.get(1).firstName()).isEqualTo("Ana");
     }
@@ -42,7 +42,7 @@ class Ejercicio1Test extends MapperTestBase {
     @Test
     @DisplayName("Las entradas null devuelven null (no NullPointerException)")
     void nulos() {
-        assertThat(mapper.toDto(null)).isNull();
+        assertThat(mapper.toResponse(null)).isNull();
         assertThat(mapper.toEntity(null)).isNull();
     }
 

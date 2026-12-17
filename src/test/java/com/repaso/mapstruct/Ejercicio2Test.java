@@ -35,7 +35,7 @@ class Ejercicio2Test extends MapperTestBase {
     @Test
     @DisplayName("id y email se copian tal cual")
     void camposIguales() {
-        EmployeeDetailDto d = mapper.toDetail(ana());
+        EmployeeDetailResponse d = mapper.toDetail(ana());
         assertThat(d.id()).isEqualTo(7L);
         assertThat(d.email()).isEqualTo("Ana.Garcia@Mail.COM");
     }

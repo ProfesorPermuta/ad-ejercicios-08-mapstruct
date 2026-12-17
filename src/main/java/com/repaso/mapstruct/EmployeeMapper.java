@@ -17,23 +17,23 @@ import org.mapstruct.MappingTarget;
 public interface EmployeeMapper {
 
     // ---------------- Ejercicio 1: mapeo básico ----------------
-    EmployeeDto toDto(Employee employee);
+    EmployeeResponse toResponse(Employee employee);
 
-    Employee toEntity(EmployeeDto dto);
+    Employee toEntity(EmployeeRequest request);
 
-    List<EmployeeDto> toDtoList(List<Employee> employees);
+    List<EmployeeResponse> toResponseList(List<Employee> employees);
 
-    // ---------------- Ejercicio 2: entidad -> DTO con nombres y formatos distintos ----------------
-    EmployeeDetailDto toDetail(Employee employee);
+    // ---------------- Ejercicio 2: entidad -> Response con nombres y formatos distintos ----------------
+    EmployeeDetailResponse toDetail(Employee employee);
 
-    // ---------------- Ejercicio 3: DTO -> entidad con ignorar / constante / expresión ----------------
-    Employee fromDetail(EmployeeDetailDto dto);
+    // ---------------- Ejercicio 3: Request -> entidad con ignorar / constante / expresión ----------------
+    Employee fromDetail(EmployeeDetailRequest request);
 
     // ---------------- Ejercicio 4: actualizar una entidad existente ----------------
-    void update(EmployeeDto dto, @MappingTarget Employee employee);
+    void update(EmployeeRequest request, @MappingTarget Employee employee);
 
-    void patch(EmployeeDto dto, @MappingTarget Employee employee);
+    void patch(EmployeeRequest request, @MappingTarget Employee employee);
 
     // ---------------- Ejercicio 5: lógica propia ----------------
-    EmployeeSummaryDto toSummary(Employee employee);
+    EmployeeSummaryResponse toSummary(Employee employee);
 }

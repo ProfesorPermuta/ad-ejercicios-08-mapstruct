@@ -20,25 +20,29 @@ Mientras la interfaz no tenga `@Mapper`, todos los tests fallan porque no existe
 | Clase | Campos |
 |---|---|
 | `Employee` (entidad, con getters y setters) | `id`, `firstName`, `lastName`, `email`, `password`, `hireDate` (`LocalDate`), `status` (enum `Status`), `department` (`Department` con `name`), `active` (boolean), `createdAt` (`LocalDateTime`) |
-| `EmployeeDto` | `id`, `firstName`, `lastName`, `email` |
-| `EmployeeDetailDto` | `id`, `name`, `email`, `hireDate` (String), `status` (String), `departmentName` |
-| `EmployeeSummaryDto` | `displayName`, `email` |
+| `EmployeeRequest` | `firstName`, `lastName`, `email` |
+| `EmployeeResponse` | `id`, `firstName`, `lastName`, `email` |
+| `EmployeeDetailRequest` | `name`, `email`, `hireDate` (String), `status` (String), `departmentName` |
+| `EmployeeDetailResponse` | `id`, `name`, `email`, `hireDate` (String), `status` (String), `departmentName` |
+| `EmployeeSummaryResponse` | `displayName`, `email` |
+
+La entidad nunca se expone en la API: lo que envía el cliente es un `...Request` y lo que se le devuelve es un `...Response`. Los `Request` no llevan `id`.
 
 ---
 
 ## Ejercicio 1: `@Mapper` básico
 
-Anota `EmployeeMapper` con `@Mapper` para que sea un **bean de Spring** (`componentModel = "spring"`). Con eso funcionan `toDto`, `toEntity` y `toDtoList`: los campos se emparejan por nombre, y `password`, que no está en el DTO, queda a `null`.
+Anota `EmployeeMapper` con `@Mapper` para que sea un **bean de Spring** (`componentModel = "spring"`). Con eso funcionan `toResponse`, `toEntity` y `toResponseList`: los campos se emparejan por nombre, y `id` y `password`, que no están en el `EmployeeRequest`, quedan a `null`.
 
 Pistas: `@Mapper(componentModel = "spring")`. Una `List` se mapea sola reutilizando el mapeo de un elemento.
 
 ---
 
-## Ejercicio 2: entidad → DTO con nombres y formatos distintos
+## Ejercicio 2: entidad → Response con nombres y formatos distintos
 
-`EmployeeDetailDto toDetail(Employee employee)` debe producir:
+`EmployeeDetailResponse toDetail(Employee employee)` debe producir:
 
-| DTO | Entidad |
+| Response | Entidad |
 |---|---|
 | `name` | `firstName` |
 | `hireDate` | `hireDate`, como texto `dd/MM/yyyy` (`15/03/2020`) |
@@ -50,13 +54,13 @@ Pistas: `@Mapping(source = ..., target = ...)`, el atributo `dateFormat`, y acce
 
 ---
 
-## Ejercicio 3: DTO → entidad (`ignore`, `constant`, `expression`)
+## Ejercicio 3: Request → entidad (`ignore`, `constant`, `expression`)
 
-`Employee fromDetail(EmployeeDetailDto dto)` hace el camino inverso:
+`Employee fromDetail(EmployeeDetailRequest request)` hace el camino inverso:
 
 - `name` → `firstName`, `hireDate` (`dd/MM/yyyy`) → `LocalDate`, `status` (texto) → enum.
 - `departmentName` → `department.name` (se crea el `Department`).
-- `password` → **se ignora** (queda `null`).
+- `id` y `password` → **se ignoran** (quedan `null`).
 - `active` → siempre **`true`**.
 - `createdAt` → la **fecha y hora actuales**.
 
@@ -66,8 +70,8 @@ Pistas: `@Mapping(target = "password", ignore = true)`, `constant = "true"`, `ex
 
 ## Ejercicio 4: actualizar una entidad existente (`@MappingTarget`)
 
-- `update(EmployeeDto dto, @MappingTarget Employee employee)` (para un **PUT**): copia `firstName`, `lastName` y `email` del DTO sobre la entidad. **Nunca** cambia el `id`. No toca los campos que el DTO no tiene (`password`, `hireDate`...). Si el DTO trae un campo a `null`, lo **pisa** con `null`.
-- `patch(EmployeeDto dto, @MappingTarget Employee employee)` (para un **PATCH**): igual, pero los campos que vienen a `null` en el DTO **se ignoran** y la entidad conserva su valor.
+- `update(EmployeeRequest request, @MappingTarget Employee employee)` (para un **PUT**): copia `firstName`, `lastName` y `email` del request sobre la entidad. **Nunca** cambia el `id`. No toca los campos que el request no tiene (`password`, `hireDate`...). Si el request trae un campo a `null`, lo **pisa** con `null`.
+- `patch(EmployeeRequest request, @MappingTarget Employee employee)` (para un **PATCH**): igual, pero los campos que vienen a `null` en el request **se ignoran** y la entidad conserva su valor.
 
 Pistas: `@Mapping(target = "id", ignore = true)`; para el patch, `@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)`.
 
@@ -75,7 +79,7 @@ Pistas: `@Mapping(target = "id", ignore = true)`; para el patch, `@BeanMapping(n
 
 ## Ejercicio 5: lógica propia
 
-`EmployeeSummaryDto toSummary(Employee employee)`:
+`EmployeeSummaryResponse toSummary(Employee employee)`:
 
 - `displayName` = `firstName` + `" "` + `lastName` (`"Ana García"`). Si no hay apellido (`null` o vacío), solo el nombre, **sin la palabra "null"**.
 - `email` en **minúsculas**. Si es `null`, queda `null`.

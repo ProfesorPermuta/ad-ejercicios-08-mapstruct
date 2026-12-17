@@ -11,10 +11,10 @@ import org.junit.jupiter.api.Test;
 class Ejercicio4Test extends MapperTestBase {
 
     @Test
-    @DisplayName("update copia los campos del DTO sobre la entidad existente")
+    @DisplayName("update copia los campos del Request sobre la entidad existente")
     void actualiza() {
         Employee e = ana();
-        mapper.update(new EmployeeDto(99L, "Ana María", "López", "ana.lopez@mail.com"), e);
+        mapper.update(new EmployeeRequest("Ana María", "López", "ana.lopez@mail.com"), e);
 
         assertThat(e.getFirstName()).isEqualTo("Ana María");
         assertThat(e.getLastName()).isEqualTo("López");
@@ -22,18 +22,18 @@ class Ejercicio4Test extends MapperTestBase {
     }
 
     @Test
-    @DisplayName("update NO cambia el id de la entidad aunque el DTO traiga otro")
+    @DisplayName("update NO cambia el id de la entidad")
     void noCambiaElId() {
         Employee e = ana();
-        mapper.update(new EmployeeDto(99L, "X", "Y", "z@z"), e);
+        mapper.update(new EmployeeRequest("X", "Y", "z@z"), e);
         assertThat(e.getId()).isEqualTo(7L);
     }
 
     @Test
-    @DisplayName("update conserva los campos que el DTO no tiene (password, fecha...)")
+    @DisplayName("update conserva los campos que el Request no tiene (password, fecha...)")
     void conservaElResto() {
         Employee e = ana();
-        mapper.update(new EmployeeDto(7L, "X", "Y", "z@z"), e);
+        mapper.update(new EmployeeRequest("X", "Y", "z@z"), e);
         assertThat(e.getPassword()).isEqualTo("secreto");
         assertThat(e.getHireDate()).isEqualTo(LocalDate.of(2020, 3, 15));
         assertThat(e.getDepartment().getName()).isEqualTo("Ventas");
@@ -43,7 +43,7 @@ class Ejercicio4Test extends MapperTestBase {
     @DisplayName("update (PUT) SÍ pisa con null los campos que vienen a null")
     void updatePisaConNull() {
         Employee e = ana();
-        mapper.update(new EmployeeDto(7L, "Solo nombre", null, null), e);
+        mapper.update(new EmployeeRequest("Solo nombre", null, null), e);
         assertThat(e.getFirstName()).isEqualTo("Solo nombre");
         assertThat(e.getLastName()).isNull();
         assertThat(e.getEmail()).isNull();
@@ -53,7 +53,7 @@ class Ejercicio4Test extends MapperTestBase {
     @DisplayName("patch solo cambia los campos que no son null")
     void patchIgnoraNulos() {
         Employee e = ana();
-        mapper.patch(new EmployeeDto(null, null, null, "nuevo@mail.com"), e);
+        mapper.patch(new EmployeeRequest(null, null, "nuevo@mail.com"), e);
 
         assertThat(e.getEmail()).isEqualTo("nuevo@mail.com");
         assertThat(e.getFirstName()).isEqualTo("Ana");
@@ -64,7 +64,7 @@ class Ejercicio4Test extends MapperTestBase {
     @DisplayName("patch tampoco cambia el id")
     void patchNoCambiaElId() {
         Employee e = ana();
-        mapper.patch(new EmployeeDto(99L, "Otro", null, null), e);
+        mapper.patch(new EmployeeRequest("Otro", null, null), e);
         assertThat(e.getId()).isEqualTo(7L);
         assertThat(e.getFirstName()).isEqualTo("Otro");
     }
